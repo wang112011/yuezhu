@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦住 - 登录</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f0e3; /* 米色背景 */
+            color: #5d4037; /* 棕色文字 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* 背景图片样式 */
+        .background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* 登录卡片样式 */
+        .login-card {
+            background-color: white;
+            width: 400px;
+            max-width: 90%;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        /* 标题样式 */
+        .login-card h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #5d4037; /* 棕色标题 */
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #5d4037;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #e67e22; /* 橙色焦点边框 */
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: #e67e22; /* 橙色按钮 */
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #d35400; /* 深橙色悬停效果 */
+        }
+
+        /* 底部链接样式 */
+        .bottom-link {
+            margin-top: 20px;
+            text-align: center;
+            color: #5d4037;
+        }
+
+        .bottom-link a {
+            color: #e67e22; /* 橙色链接 */
+            text-decoration: none;
+        }
+
+        .bottom-link a:hover {
+            text-decoration: underline;
+        }
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4); /* 半透明背景 */
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 400px;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-image"></div>
+
+    <div class="login-card">
+        <h1>悦住</h1>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="请输入用户名" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="请输入密码" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">登录</button>
+        </form>
+
+        <div class="bottom-link">
+            没有账号? <a href="sign.html">注册</a>
+        </div>
+    </div>
+
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <p id="modalMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        // 弹窗显示函数
+        function showModal(message) {
+            document.getElementById("modalMessage").innerText = message;
+            document.getElementById("myModal").style.display = "block";
+        }
+
+        // 关闭弹窗
+        document.getElementById("closeModal").onclick = function() {
+            document.getElementById("myModal").style.display = "none";
+        }
+
+        // 点击窗口外关闭弹窗
+        window.onclick = function(event) {
+            if (event.target == document.getElementById("myModal")) {
+                document.getElementById("myModal").style.display = "none";
+            }
+        }
+
+        // 提交表单
+        document.getElementById('loginForm').onsubmit = function(event) {
+            event.preventDefault(); // 阻止表单默认提交
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            // 检查表单是否填写完整
+            if (!username || !password) {
+                showModal("用户名和密码不能为空");
+                return;
+            }
+
+            const formData = new FormData(this);
+
+            fetch('login.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showModal(data.message); // 显示登录结果
+                if (data.message === '登录成功') {
+                    setTimeout(() => {
+                        window.location.href = 'index.php';  // 登录成功后跳转到首页
+                    }, 1000);  // 等待 1 秒钟再跳转
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showModal('提交失败，请重试');
+            });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+		
+		<script src="js/jquery.js"></script>
+		<script src="js/echarts.min.js"></script>
+		<script src="js/echarts-wordcloud.min.js"></script>
+	</head>
+	<body>
+		<div style='width: 100%;    height: calc(100% - 40px);overflow-y: auto;'>
+			<div id='msg'>努力加载中...</div>
+		<div class="form-group" style="height:400px">
+		    <div style='width:100%;height:100%;    display: flex;justify-content: center;align-items: center;' id='mychart'>
+				
+				  
+					
+		    </div>
+		  
+		</div>
+		<div class="form-group" style="height:300px;text-align: center;">
+			<image id='myimage'  alt="Word Cloud" style="display: none;width:250px;height:250px"/>
+		</div>
+		 </div>
+	</body>
+	<script>
+		function getURLParameter(name) { 
+				var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i"); 
+				var r = location.search.substr(1).match(reg); 
+				if (r != null) return unescape(decodeURI(r[2])); return null; 
+	     }
+		 const type =getURLParameter('type');	
+		 const hotelId =getURLParameter('id');		 
+		 function loadchart() {
+			//code=2获取负面评价分析，生成词云图			 
+			 const formData =JSON.stringify({
+			 		code:'2',
+			 		p1:hotelId
+			 	});
+			     fetch('tensorflow.php', {
+			         method: 'POST',
+			         body: formData
+			     })
+			     .then(response => response.json())
+			     .then(data => {			 	 
+			          drawChart({title:data[0].hotel_name, data:data})//渲染饼图
+					  setTimeout(function() {
+						 SavePic();
+					  }, 10000);//10s后截图保存
+					  $('#myimage').show();
+					   $('#msg').hide();
+					 $('#myimage').attr('src',"images/report2.png");		 		 
+			     })
+			     .catch(error => {
+			         console.error('Error:', error);
+			         // showModal('提交失败，请重试');
+			     });
+		  }
+		 {
+		  loadchart();
+		}
+	 
+		function SavePic(){
+			var imgURL = myChart.getDataURL({
+				type: 'png',  // 可以是 'png' 或 'jpeg'
+				pixelRatio: 2, // 输出的比例，可以用来控制清晰度
+				backgroundColor: '#fff'  // 背景色
+			});
+			var base64Data = imgURL.replace(/^data:image\/png;base64,/, "");
+			 //$('#myimage').attr('src',imgURL );
+			const formData =JSON.stringify({
+				//上传图片到后台
+					code:'4',
+					p1:hotelId,
+					image:base64Data
+				});
+			    fetch('tensorflow.php', {
+			        method: 'POST',
+			        body: formData
+			    })
+			    .then(response => response.json())
+			    .then(data => {			 	 
+			        	 		 
+			    })
+			    .catch(error => {
+			        console.error('Error:', error);
+			        
+			    });
+		}
+		var myChart=null;
+		//document.addEventListener('DOMContentLoaded', loadchart);
+		//初始化 echarts 实例绑定到 #mychart
+		function drawChart(inData) {
+		    var chartDom = document.getElementById('mychart');
+		 
+		    myChart = echarts.init(chartDom);
+			// : [
+			//   { value: 1048, name: '房间' },
+			//   { value: 735, name: '卫生' }
+			// ]
+		    var option;            
+		    option = {
+		      title: {
+		        text: inData.title,
+		        subtext: '负面评价分析',
+		        left: 'center'
+		      },
+		      tooltip: {
+		        trigger: 'item'
+		      },
+		      legend: {
+		           orient:'vertical',
+		                top:'middle',
+		                left: 'right'
+		      },
+		      series: [
+		        {
+		          name: '负面评价分析',
+		          type: 'pie',
+		          radius: '50%',
+		          data:inData.data,
+		          emphasis: {
+		            itemStyle: {
+		              shadowBlur: 10,
+		              shadowOffsetX: 0,
+		              shadowColor: 'rgba(0, 0, 0, 0.5)'
+		            }
+		          },
+		          label: {
+		            show: true, // 显示标签
+					position:'inside',
+		            formatter: '{b}: {d}%' // 格式化标签，显示百分比，其中{b}代表数据项名称，{d}%代表百分比（需要开启 showPercent 属性）
+		          },
+		          labelLine: {
+		            show: true // 显示引导线
+		          },
+				   itemStyle: {
+					 normal: {
+					   color: function (colors) {
+						 var colorList = [
+						   '#c85a3c',
+						   '#ffb44a',
+						   '#fa7c00',
+						   '#ef6567',
+						   '#f9c956',
+						   '#ff557f'
+						 ];
+						 return colorList[colors.dataIndex];
+					   }
+					 },
+		           },
+				 }
+		      ]
+		    };
+		    
+		    option && myChart.setOption(option);
+		
+		}
+		
+	</script>
+</html>

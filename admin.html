@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦住 - 管理员中心</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f0e3; /* 米色背景 */
+            color: #5d4037; /* 棕色文字 */
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 主容器样式 */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 80vh;
+        }
+
+        /* 左侧导航栏样式 */
+        .sidebar {
+            width: 300px;
+            background-color: #f5e6c9; /* 浅米色背景 */
+            padding: 40px 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .sidebar .admin-center-btn {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #5d4037; /* 棕色标题 */
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            width: 100%;
+            padding: 10px 20px;
+        }
+
+        .sidebar .admin-center-btn:hover {
+            color: #d35400; /* 深橙色文字 */
+        }
+
+        .sidebar .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037; /* 棕色文字 */
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem; /* 统一字体大小 */
+        }
+
+        .sidebar .nav-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400; /* 深橙色文字 */
+        }
+
+        .sidebar .nav-btn.active {
+            background-color: #e0d4b8; /* 当前页面高亮 */
+            color: #d35400; /* 深橙色文字 */
+        }
+
+        /* 退出登录按钮样式 */
+        .sidebar .logout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent; /* 透明背景 */
+            border: none;
+            color: #5d4037; /* 棕色文字 */
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .sidebar .logout-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1); /* 悬停时浅橙色背景 */
+            color: #d35400; /* 悬停时深橙色文字 */
+        }
+
+        /* 右侧内容区样式 */
+        .content {
+            flex: 1;
+            padding: 50px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #5d4037; /* 棕色标题 */
+        }
+
+        .content p {
+            font-size: 1.2rem;
+            color: #776151;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <button class="admin-center-btn">管理员中心</button>
+            <button class="nav-btn" onclick="location.href='admin_hotels.html'">酒店管理</button>
+            <button class="nav-btn" onclick="location.href='admin_rooms.html'">房间管理</button>
+            <button class="nav-btn" onclick="location.href='admin_order.html'">订单管理</button>
+            <button class="nav-btn" onclick="location.href='admin_comments.html'">评论管理</button>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+        <div class="content">
+            <h1>悦住</h1>
+            <p>欢迎来到悦住管理员中心</p>
+            <p>在这里，您可以管理酒店信息、处理订单以及查看用户评论</p>
+            <p>祝您管理顺利！</p>
+        </div>
+    </div>
+    <script>
+        // 检查是否已登录
+        const adminId = sessionStorage.getItem('adminId');
+        if (!adminId) {
+            alert("未登录或登录信息已过期，请重新登录！");
+            window.location.href = 'admin_login.html';
+        }
+
+        // 退出登录功能
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('adminId'); // 清除 adminId
+                window.location.href = 'index.php';
+            }
+        });
+    </script>
+</body>
+</html>

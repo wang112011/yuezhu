@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦住 - 评论管理</title>
+			<script src="js/jquery.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f0e3;
+            color: #5d4037;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 80vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #f5e6c9;
+            padding: 40px 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .admin-center-btn {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #5d4037;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            width: 100%;
+            padding: 10px 20px;
+        }
+
+        .admin-center-btn:hover {
+            color: #d35400;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .nav-btn.active {
+            background-color: #e0d4b8;
+            color: #d35400;
+        }
+
+        .logout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .content h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        .report-btn {
+            background: #e67e22;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .report-btn:hover {
+            background: #d35400;
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .comment-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .comment-user {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #5d4037;
+        }
+
+        .comment-date {
+            font-size: 0.9rem;
+            color: #777;
+            margin: 5px 0;
+        }
+
+        .comment-content {
+            font-size: 1rem;
+            color: #333;
+        }
+		/* 弹窗样式 */
+		/* 弹窗样式 */
+		.modal {
+		    display: none;
+		    position: fixed;
+		    top: 0;
+		    left: 0;
+		    width: 100%;
+		    height: 100%;
+		    background: rgba(0, 0, 0, 0.5);
+		    justify-content: center;
+		    align-items: center;
+		}
+		
+		.modal-content {
+		    background: white;
+		    padding: 20px;
+		    border-radius: 12px;
+		  /*  width: 400px; */
+		      width: 80%;
+		      height: 80%;
+		    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+		}
+		
+		.modal-content h2 {
+		    margin-bottom: 20px;
+		    color: #5d4037;
+		}
+		
+		.modal-content .form-group {
+		    margin-bottom: 15px;
+		}
+		
+		.modal-content .form-group label {
+		    display: block;
+		    margin-bottom: 5px;
+		    color: #5d4037;
+		}
+		
+		.modal-content .form-group input,
+		.modal-content .form-group textarea {
+		    width: 100%;
+		    padding: 8px;
+		    border: 1px solid #ddd;
+		    border-radius: 8px;
+		}
+		
+		.modal-content .form-group textarea {
+		    height: 100px;
+		}
+		
+		.modal-content .form-group input[type="file"] {
+		    padding: 5px;
+		}
+		
+		.modal-content .modal-actions {
+		    display: flex;
+		    justify-content: flex-end;
+		    gap: 10px;
+		    margin-top: 20px;
+		}
+		
+		.modal-content .modal-actions button {
+		    padding: 8px 16px;
+		    border: none;
+		    border-radius: 8px;
+		    cursor: pointer;
+		}
+		
+		.modal-content .modal-actions button.cancel {
+		    background: #ddd;
+		    color: #5d4037;
+		}
+		
+		.modal-content .modal-actions button.cancel:hover {
+		    background: #ccc;
+		}
+		
+		.modal-content .modal-actions button.save {
+		    background: #e67e22;
+		    color: white;
+		}
+		
+		.modal-content .modal-actions button.save:hover {
+		    background: #d35400;
+		}
+		.frame01{
+			width:100%;
+			height:calc(100% - 50px);
+			frameborder:no;
+			border:0;
+			marginwidth:0;
+			marginheight:0;
+		}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <button class="admin-center-btn" onclick="location.href='admin.html'">管理员中心</button>
+            <button class="nav-btn" onclick="location.href='admin_hotels.html'">酒店管理</button>
+            <button class="nav-btn" onclick="location.href='admin_rooms.html'">房间管理</button>
+            <button class="nav-btn" onclick="location.href='admin_order.html'">订单管理</button>
+            <button class="nav-btn active">评论管理</button>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+
+        <div class="content">
+            <h1>评论管理</h1>
+            <button class="report-btn" id='reportbtn'>生成报告</button>
+            <div class="comment-list" id="commentList">
+                <!-- 评论将动态加载 -->
+            </div>
+        </div>
+    </div>
+	<div class="modal" id="roomModal">
+	    <div class="modal-content">
+	        <h2>报告分析</h2>
+	        <form id="roomForm" style="height: calc(100% - 60px);">
+				<iframe class='frame01' id='frame01' accesskey=""   src=""></iframe>
+	            <div class="modal-actions">
+	                <button type="button" class="cancel" id='closeModal'>关闭</button>
+	                <button type="button" class="cancel" id='export'>导出PDF</button>
+	            </div>
+	        </form>
+	    </div>
+	</div>
+    <script>
+        // 检查是否已登录
+        const adminId = sessionStorage.getItem('adminId');
+        if (!adminId) {
+            alert("未登录或登录信息已过期，请重新登录！");
+            window.location.href = 'admin_login.html';
+        }
+
+        // 退出登录功能
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('adminId'); // 清除 adminId
+                window.location.href = 'index.php';
+            }
+        });
+
+        // 获取当前管理员对应的酒店ID
+        async function getHotelIdByAdminId(adminId) {
+            try {
+                const response = await fetch(`get_hotel_by_admin.php?admin_id=${adminId}`);
+                if (!response.ok) throw new Error('获取酒店信息失败');
+                const hotel = await response.json();
+                return hotel.hotel_id;
+            } catch (error) {
+                console.error('Error:', error);
+                alert('获取酒店信息失败，请稍后重试');
+                return null;
+            }
+        }
+
+        // 加载评论
+        async function loadComments() {
+            const hotelId = await getHotelIdByAdminId(adminId);
+            if (!hotelId) {
+                alert("未找到酒店信息!");
+                return;
+            }
+
+            try {
+                const response = await fetch(`get_reviews.php?hotel_id=${hotelId}&sort=desc`);
+                if (!response.ok) throw new Error('加载评论失败');
+                const comments = await response.json();
+                console.log('Comments:', comments);
+
+                const commentList = document.getElementById('commentList');
+                commentList.innerHTML = comments.map(comment => `
+                    <div class="comment-item">
+                        <div class="comment-user">${comment.user_name}</div>
+                        <div class="comment-date">${formatDate(comment.created_at)}</div>
+                        <div class="comment-content">${comment.review_text}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('加载评论失败，请稍后重试');
+            }
+        }
+
+        // 格式化日期
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            if (isNaN(date.getTime())) {
+                return timestamp; // 如果解析失败，返回原始值
+            }
+            return date.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // 页面加载完成后调用
+        document.addEventListener('DOMContentLoaded', loadComments);
+		
+		document.getElementById('reportbtn').addEventListener('click', async() => {
+			// const hotelId =   getHotelIdByAdminId(adminId);
+		    const hotelId = await getHotelIdByAdminId(adminId);
+		     $('#frame01').attr("src","report.html?type=1&id="+hotelId+"&t="+new Date().getTime());
+             //加载report.html在弹窗
+			 showModal();
+		});
+		document.getElementById('export').addEventListener('click', async() => {
+			 const hotelId =   getHotelIdByAdminId(adminId);
+		     const formData =JSON.stringify({
+		     		code:'5',
+		     		p1:hotelId 
+		     	});
+                //code=5是生成pdf
+				$("#export").html("正在导出");
+		         fetch('tensorflow.php', {
+		             method: 'POST',
+		             body: formData
+		         })
+		         .then(response => response.json())
+		         .then(data => {	
+					 $("#export").html("导出PDF");
+					 alert('导出成功');
+		               // 创建一个临时链接来下载图片
+					   var link = document.createElement('a');
+					   link.href = "images/report.pdf";
+					   link.download = 'report.pdf'; // 下载的文件名
+					   document.body.appendChild(link);
+					   link.click();
+					   document.body.removeChild(link);
+		         })
+		         .catch(error => {
+		             console.error('Error:', error);
+		            $("#export").html("导出PDF"); 
+		         });
+		});
+		const roomModal = document.getElementById('roomModal');
+		function showModal() {
+			 roomModal.style.display = 'flex';
+		}
+		
+		document.getElementById("closeModal").onclick = function() {
+		   roomModal.style.display = 'none';
+		}
+		
+		window.onclick = function(event) {
+		    if (event.target == roomModal) {
+		       roomModal.style.display = 'none';
+		    }
+		}
+		
+		
+	 	    
+    </script>
+</body>
+</html>

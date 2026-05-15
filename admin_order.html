@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦住 - 订单管理</title>
+    <style>
+        /* 共用样式（与 admin_hotels.html 相同） */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f0e3;
+            color: #5d4037;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 80vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #f5e6c9;
+            padding: 40px 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .admin-center-btn {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #5d4037;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            width: 100%;
+            padding: 10px 20px;
+        }
+
+        .admin-center-btn:hover {
+            color: #d35400;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .nav-btn.active {
+            background-color: #e0d4b8;
+            color: #d35400;
+        }
+
+        .logout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .content h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .order-item {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .order-info {
+            flex: 1;
+        }
+
+        .order-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #5d4037;
+        }
+
+        .order-date {
+            font-size: 1rem;
+            color: #777;
+            margin: 5px 0;
+        }
+
+        .order-status {
+            font-size: 1rem;
+            color: #e67e22;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: #e67e22;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #d35400;
+        }
+
+        .no-orders {
+            text-align: center;
+            color: #777;
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <button class="admin-center-btn" onclick="location.href='admin.html'">管理员中心</button>
+            <button class="nav-btn" onclick="location.href='admin_hotels.html'">酒店管理</button>
+            <button class="nav-btn" onclick="location.href='admin_rooms.html'">房间管理</button>
+            <button class="nav-btn active">订单管理</button>
+            <button class="nav-btn" onclick="location.href='admin_comments.html'">评论管理</button>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+
+        <div class="content">
+            <h1>订单管理</h1>
+            <div class="order-list" id="orderList">
+                <!-- 订单将动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查是否已登录
+        const adminId = sessionStorage.getItem('adminId');
+        if (!adminId) {
+            alert("未登录或登录信息已过期，请重新登录！");
+            window.location.href = 'admin_login.html';
+        }
+
+        // 退出登录功能
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('adminId'); // 清除 adminId
+                window.location.href = 'index.php';
+            }
+        });
+
+        // 加载订单
+        async function loadOrders() {
+            try {
+                // 获取当前登录的 admin_id
+                const adminId = sessionStorage.getItem('adminId');
+                if (!adminId) {
+                    alert("未登录或登录信息已过期，请重新登录！");
+                    window.location.href = 'admin_login.html';
+                    return;
+                }
+
+                // 查询 hotel_id
+                const hotelResponse = await fetch(`get_hotel_by_admin.php?admin_id=${adminId}`);
+                if (!hotelResponse.ok) throw new Error('获取酒店信息失败');
+                const hotelData = await hotelResponse.json();
+                const hotelId = hotelData.hotel_id;
+
+                // 查询订单
+                const orderResponse = await fetch(`get_orders_by_hotel.php?hotel_id=${hotelId}`);
+                if (!orderResponse.ok) throw new Error('获取订单信息失败');
+                const result = await orderResponse.json();
+
+                // 打印调试信息
+                console.log('Order Response:', result);
+
+                // 检查 orders 是否为数组
+                if (!Array.isArray(result.orders)) {
+                    throw new Error('订单数据格式不正确');
+                }
+
+                // 渲染订单列表
+                const orderList = document.getElementById('orderList');
+                if (result.orders.length === 0) {
+                    orderList.innerHTML = '<div class="no-orders">暂无订单</div>';
+                } else {
+                    orderList.innerHTML = result.orders.map(order => `
+                        <div class="order-item">
+                            <div class="order-info">
+                                <div class="order-name">${order.guest_name} - ${order.room_type}</div>
+                                <div class="order-date">入住日期：${order.check_in_date} 至 ${order.check_out_date}</div>
+                                <div class="order-status">状态：${getStatusText(order.status)}</div>
+                            </div>
+                            <div class="order-actions">
+                                <button class="action-btn" onclick="updateOrderStatus(${order.order_id}, 'confirmed')">通过</button>
+                                <button class="action-btn" onclick="updateOrderStatus(${order.order_id}, 'cancelled')">取消</button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('加载订单失败，请稍后重试');
+            }
+        }
+
+        // 根据状态返回对应的文本
+        function getStatusText(status) {
+            switch (status) {
+                case 'pending':
+                    return '待确认';
+                case 'confirmed':
+                    return '已确认';
+                case 'cancelled':
+                    return '已取消';
+                default:
+                    return '未知状态';
+            }
+        }
+
+        // 更新订单状态
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const response = await fetch('update_order_status.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ orderId, status }),
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('订单状态更新成功！');
+                    loadOrders(); // 重新加载订单
+                } else {
+                    alert(`订单状态更新失败：${result.message}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+
+        // 页面加载完成后调用
+        document.addEventListener('DOMContentLoaded', loadOrders);
+    </script>
+</body>
+</html>

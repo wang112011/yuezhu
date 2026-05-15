@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦住 - 房间管理</title>
+    <style>
+       
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f0e3;
+            color: #5d4037;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 80vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #f5e6c9;
+            padding: 40px 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .admin-center-btn {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #5d4037;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            width: 100%;
+            padding: 10px 20px;
+        }
+
+        .admin-center-btn:hover {
+            color: #d35400;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .nav-btn.active {
+            background-color: #e0d4b8;
+            color: #d35400;
+        }
+
+        .logout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .content h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        .upload-btn {
+            background: #e67e22;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-btn:hover {
+            background: #d35400;
+        }
+
+        .room-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .room-item {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .room-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 20px;
+        }
+
+        .room-info {
+            flex: 1;
+        }
+
+        .room-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #5d4037;
+        }
+
+        .room-price {
+            font-size: 1rem;
+            color: #e67e22;
+            margin: 5px 0;
+        }
+
+        .room-description {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .room-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: #e67e22;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #d35400;
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: #5d4037;
+        }
+
+        .modal-content .form-group {
+            margin-bottom: 15px;
+        }
+
+        .modal-content .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #5d4037;
+        }
+
+        .modal-content .form-group input,
+        .modal-content .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .modal-content .form-group textarea {
+            height: 100px;
+        }
+
+        .modal-content .form-group input[type="file"] {
+            padding: 5px;
+        }
+
+        .modal-content .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-content .modal-actions button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .modal-content .modal-actions button.cancel {
+            background: #ddd;
+            color: #5d4037;
+        }
+
+        .modal-content .modal-actions button.cancel:hover {
+            background: #ccc;
+        }
+
+        .modal-content .modal-actions button.save {
+            background: #e67e22;
+            color: white;
+        }
+
+        .modal-content .modal-actions button.save:hover {
+            background: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <button class="admin-center-btn" onclick="location.href='admin.html'">管理员中心</button>
+            <button class="nav-btn" onclick="location.href='admin_hotels.html'">酒店管理</button>
+            <button class="nav-btn active">房间管理</button>
+            <button class="nav-btn" onclick="location.href='admin_order.html'">订单管理</button>
+            <button class="nav-btn" onclick="location.href='admin_comments.html'">评论管理</button>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+
+        <div class="content">
+            <h1>房间管理</h1>
+            <button class="upload-btn" id="uploadRoomBtn">上传新房间</button>
+            <div class="room-list" id="roomList">
+                <!-- 房间信息将动态加载到这里 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal" id="roomModal">
+        <div class="modal-content">
+            <h2>上传房间信息</h2>
+            <form id="roomForm">
+                <div class="form-group">
+                    <label>房间名称</label>
+                    <input type="text" name="name" id="roomName" required>
+                </div>
+                <div class="form-group">
+                    <label>价格</label>
+                    <input type="number" name="price" id="roomPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>房间描述</label>
+                    <textarea name="description" id="roomDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>房间人数</label>
+                    <input type="number" name="capacity" id="roomCapacity" required>
+                </div>
+                <div class="form-group">
+                    <label>房间图片</label>
+                    <input type="file" name="image" id="roomImage" accept="image/*">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="cancel" onclick="closeModal()">取消</button>
+                    <button type="submit" class="save">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const adminId = sessionStorage.getItem('adminId');
+        if (!adminId) {
+            alert("未登录或登录信息已过期，请重新登录！");
+            window.location.href = 'admin_login.html';
+        }
+
+        // 弹窗控制
+        const roomModal = document.getElementById('roomModal');
+        const uploadRoomBtn = document.getElementById('uploadRoomBtn');
+        const roomForm = document.getElementById('roomForm');
+
+        uploadRoomBtn.addEventListener('click', () => {
+            roomModal.style.display = 'flex';
+            roomForm.reset(); // 清空表单
+            roomForm.onsubmit = uploadRoom; // 设置为上传模式
+        });
+
+        function closeModal() {
+            roomModal.style.display = 'none';
+        }
+
+        // 加载房间信息
+        async function loadRooms() {
+            try {
+                const response = await fetch(`admin_rooms.php?action=getRooms&admin_id=${adminId}`);
+                if (!response.ok) throw new Error('加载失败');
+                const rooms = await response.json();
+
+                const roomList = document.getElementById('roomList');
+                roomList.innerHTML = '';
+
+                if (rooms.length > 0) {
+                    rooms.forEach(room => {
+                        const roomItem = document.createElement('div');
+                        roomItem.className = 'room-item';
+                        roomItem.innerHTML = `
+                            <img src="${room.image_path}" alt="房间图片" class="room-image">
+                            <div class="room-info">
+                                <div class="room-name">${room.name}</div>
+                                <div class="room-price">¥ ${room.price}/晚</div>
+                                <div class="room-description">${room.description}</div>
+                                <div class="room-capacity">人数：${room.capacity}</div>
+                            </div>
+                            <div class="room-actions">
+                                <button class="action-btn" onclick="editRoom(${room.room_id})">修改</button>
+                                <button class="action-btn" onclick="deleteRoom(${room.room_id})">删除</button>
+                            </div>
+                        `;
+                        roomList.appendChild(roomItem);
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // 上传房间信息
+        async function uploadRoom(e) {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('roomName').value);
+            formData.append('price', document.getElementById('roomPrice').value);
+            formData.append('description', document.getElementById('roomDescription').value);
+            formData.append('capacity', document.getElementById('roomCapacity').value);
+            formData.append('image', document.getElementById('roomImage').files[0]);
+
+            try {
+                const response = await fetch(`admin_rooms.php?action=uploadRoom&admin_id=${adminId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('房间信息上传成功！');
+                    closeModal();
+                    loadRooms();
+                } else {
+                    throw new Error('上传失败');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('上传失败，请稍后重试');
+            }
+        }
+
+        // 修改房间信息
+        async function editRoom(roomId) {
+            const room = await fetchRoomDetails(roomId);
+            if (room) {
+                // 填充弹窗输入框
+                document.getElementById('roomName').value = room.name;
+                document.getElementById('roomPrice').value = room.price;
+                document.getElementById('roomDescription').value = room.description;
+                document.getElementById('roomCapacity').value = room.capacity;
+
+                // 显示弹窗
+                roomModal.style.display = 'flex';
+
+                // 更新表单提交事件
+                roomForm.onsubmit = async (e) => {
+                    e.preventDefault();
+
+                    const formData = new FormData();
+                    formData.append('name', document.getElementById('roomName').value);
+                    formData.append('price', document.getElementById('roomPrice').value);
+                    formData.append('description', document.getElementById('roomDescription').value);
+                    formData.append('capacity', document.getElementById('roomCapacity').value);
+                    formData.append('image', document.getElementById('roomImage').files[0]);
+
+                    try {
+                        const response = await fetch(`admin_rooms.php?action=updateRoom&room_id=${roomId}`, {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        if (response.ok) {
+                            alert('房间信息修改成功！');
+                            closeModal();
+                            loadRooms();
+                        } else {
+                            throw new Error('修改失败');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('修改失败，请稍后重试');
+                    }
+                };
+            }
+        }
+
+        // 删除房间信息
+        async function deleteRoom(roomId) {
+            if (confirm('确定要删除该房间吗？')) {
+                try {
+                    const response = await fetch(`admin_rooms.php?action=deleteRoom&room_id=${roomId}`, {
+                        method: 'POST'
+                    });
+
+                    if (response.ok) {
+                        alert('房间删除成功！');
+                        loadRooms();
+                    } else {
+                        throw new Error('删除失败');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('删除失败，请稍后重试');
+                }
+            }
+        }
+
+        // 获取房间详情
+        async function fetchRoomDetails(roomId) {
+            try {
+                const response = await fetch(`admin_rooms.php?action=getRoomDetails&room_id=${roomId}`);
+                if (!response.ok) throw new Error('加载失败');
+                return await response.json();
+            } catch (error) {
+                console.error('Error:', error);
+                return null;
+            }
+        }
+
+        // 退出登录
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('adminId');
+                window.location.href = 'index.php';
+            }
+        });
+
+        // 页面加载时加载房间信息
+        loadRooms();
+    </script>
+</body>
+</html>

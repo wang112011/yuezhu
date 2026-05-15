@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>悦住 - 酒店管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f0e3;
+            color: #5d4037;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 80vh;
+        }
+
+        .sidebar {
+            width: 300px;
+            background-color: #f5e6c9;
+            padding: 40px 20px;
+            border-right: 1px solid #e0e0e0;
+        }
+
+        .admin-center-btn {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #5d4037;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: color 0.3s;
+            width: 100%;
+            padding: 10px 20px;
+        }
+
+        .admin-center-btn:hover {
+            color: #d35400;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .nav-btn.active {
+            background-color: #e0d4b8;
+            color: #d35400;
+        }
+
+        .logout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: transparent;
+            border: none;
+            color: #5d4037;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(230, 126, 34, 0.1);
+            color: #d35400;
+        }
+
+        .content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .content h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #5d4037;
+            text-align: center;
+        }
+
+        .form-section {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #5d4037;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.2);
+        }
+
+        .upload-area {
+            border: 2px dashed #e67e22;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: rgba(230, 126, 34, 0.05);
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 120px;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-image-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #e67e22;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .submit-btn {
+            background: #e67e22;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+
+        .submit-btn:hover {
+            background: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <button class="admin-center-btn" onclick="location.href='admin.html'">管理员中心</button>
+            <button class="nav-btn active">酒店管理</button>
+            <button class="nav-btn" onclick="location.href='admin_rooms.html'">房间管理</button>
+            <button class="nav-btn" onclick="location.href='admin_orders.html'">订单管理</button>
+            <button class="nav-btn" onclick="location.href='admin_comments.html'">评论管理</button>
+            <button class="logout-btn" id="logoutBtn">退出登录</button>
+        </div>
+
+        <div class="content">
+            <h1>酒店管理</h1>
+            
+            <form class="form-section" id="hotelForm">
+                <!-- 基本信息 -->
+                <div class="form-group">
+                    <label class="form-label">酒店名称</label>
+                    <input type="text" class="form-control" name="name" id="name" placeholder="请输入酒店名称">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">详细地址</label>
+                    <input type="text" class="form-control" name="address" id="address" placeholder="请输入详细地址">
+                    <div class="upload-area" id="mapUploadArea">
+                        <p>点击上传地图图片</p>
+                        <input type="file" id="mapFileInput" accept="image/*" hidden>
+                    </div>
+                    <div class="preview-container" id="mapPreviewContainer"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">开业年份</label>
+                    <input type="number" class="form-control" name="year" id="year" 
+                           min="1900" max="2099" placeholder="请输入开业年份">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">酒店描述</label>
+                    <textarea class="form-control" name="description" id="description" 
+                              rows="4" placeholder="请输入酒店描述"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">酒店星级</label>
+                    <input type="number" class="form-control" name="star_rating" id="star_rating" 
+                           min="1" max="5" placeholder="请输入酒店星级">
+                </div>
+
+                <!-- 酒店图片上传 -->
+                <div class="form-group">
+                    <label class="form-label">酒店图片</label>
+                    <div class="upload-area" id="hotelUploadArea">
+                        <p>点击选择或拖拽上传酒店图片</p>
+                        <input type="file" id="hotelFileInput" 
+                               multiple accept="image/*" hidden>
+                    </div>
+                    <div class="preview-container" id="hotelPreviewContainer"></div>
+                </div>
+
+                <button type="submit" class="submit-btn">提交信息</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const adminId = sessionStorage.getItem('adminId'); // 使用sessionStorage存储adminId
+
+        if (!adminId) {
+            alert("未登录或登录信息已过期，请重新登录！");
+            window.location.href = 'admin_login.html';
+        }
+
+        async function loadHotelData() {
+            try {
+                const response = await fetch(`admin_hotels.php?admin_id=${adminId}`);
+                if (!response.ok) throw new Error('加载失败');
+                const data = await response.json();
+
+                if (data && data.name) {
+                    document.getElementById('name').value = data.name || '';
+                    document.getElementById('address').value = data.address || '';
+                    document.getElementById('year').value = data.year || '';
+                    document.getElementById('description').value = data.description || '';
+                    document.getElementById('star_rating').value = data.star_rating || '';
+
+                    // 显示地图图片
+                    if (data.map_image) {
+                        const mapPreviewContainer = document.getElementById('mapPreviewContainer');
+                        mapPreviewContainer.innerHTML = `
+                            <div class="preview-item">
+                                <img src="${data.map_image}" class="preview-image">
+                            </div>
+                        `;
+                    }
+
+                    // 显示酒店图片
+                    if (data.images) {
+                        const hotelPreviewContainer = document.getElementById('hotelPreviewContainer');
+                        hotelPreviewContainer.innerHTML = data.images.map(image => `
+                            <div class="preview-item">
+                                <img src="${image}" class="preview-image">
+                            </div>
+                        `).join('');
+                    }
+                }
+             } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        const hotelUploadArea = document.getElementById('hotelUploadArea');
+        const hotelFileInput = document.getElementById('hotelFileInput');
+        const hotelPreviewContainer = document.getElementById('hotelPreviewContainer');
+
+        const mapUploadArea = document.getElementById('mapUploadArea');
+        const mapFileInput = document.getElementById('mapFileInput');
+        const mapPreviewContainer = document.getElementById('mapPreviewContainer');
+
+        hotelUploadArea.addEventListener('click', () => hotelFileInput.click());
+        hotelFileInput.addEventListener('change', (e) => handleFiles(e.target.files, hotelPreviewContainer));
+
+        mapUploadArea.addEventListener('click', () => mapFileInput.click());
+        mapFileInput.addEventListener('change', (e) => handleFiles(e.target.files, mapPreviewContainer));
+
+        function handleFiles(files, container) {
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    previewItem.innerHTML = `
+                        <img src="${e.target.result}" class="preview-image">
+                    `;
+                    container.appendChild(previewItem);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('hotelForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', e.target.name.value);
+            formData.append('address', e.target.address.value);
+            formData.append('year', e.target.year.value);
+            formData.append('description', e.target.description.value);
+            formData.append('star_rating', e.target.star_rating.value);
+            
+            Array.from(hotelFileInput.files).forEach((file, index) => {
+                formData.append(`hotel_images[]`, file);
+            });
+
+            if (mapFileInput.files.length > 0) {
+                formData.append('map_image', mapFileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch(`admin_hotels.php?admin_id=${adminId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    alert('酒店信息提交成功！');
+                    window.location.reload();
+                } else {
+                    throw new Error('提交失败');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('提交失败，请稍后重试');
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('确定要退出登录吗？')) {
+                sessionStorage.removeItem('adminId');
+                window.location.href = 'index.php';
+            }
+        });
+
+        loadHotelData();
+    </script>
+</body>
+</html>
